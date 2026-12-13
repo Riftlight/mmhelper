@@ -1,4 +1,4 @@
-package dev.riftlight.client.mixin;
+package dev.riftlight.mmhelper.client.mixin;
 
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;

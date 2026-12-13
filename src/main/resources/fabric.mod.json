@@ -19,7 +19,7 @@
 			"dev.riftlight.MiningMastersHelper"
 		],
 		"client": [
-			"dev.riftlight.client.MiningMastersHelperClient"
+          "dev.riftlight.mmhelper.client.MiningMastersHelperClient"
 		]
 	},
 	"mixins": [

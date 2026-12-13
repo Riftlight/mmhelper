@@ -1,6 +1,6 @@
 {
 	"required": true,
-	"package": "dev.riftlight.client.mixin",
+	"package": "dev.riftlight.mmhelper.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"ExampleClientMixin"
