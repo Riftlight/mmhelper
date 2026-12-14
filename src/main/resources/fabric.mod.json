@@ -15,9 +15,6 @@
 	"icon": "assets/mmhelper/icon.png",
 	"environment": "*",
 	"entrypoints": {
-		"main": [
-			"dev.riftlight.MiningMastersHelper"
-		],
 		"client": [
           "dev.riftlight.mmhelper.client.MiningMastersHelperClient"
 		]
