@@ -24,6 +24,7 @@ public class PinnedRecipeRenderer {
 	private static final int BACKGROUND = 0x80000000; // just half opacity black (argb)
 	private static final int TITLE = 0xFFbf965c;
 	private static final int TEXT = 0xFFFFFFFF;
+	private static final int DONE = 0xFF777777; // gray (or grey if youre #weird)
 
 	public static void drawHud(GuiGraphicsExtractor g, DeltaTracker dt) {
 		if (ScreenTracker.isOpen()) return;
@@ -40,6 +41,7 @@ public class PinnedRecipeRenderer {
 
 	public static void drawList(GuiGraphicsExtractor g, Recipe r) {
 		Font font = Minecraft.getInstance().font;
+		List<StackRef> ings = r.totals();
 
 		List<String> lines = new ArrayList<>();
 		lines.add(r.output().name());
@@ -51,8 +53,16 @@ public class PinnedRecipeRenderer {
 		int x = Minecraft.getInstance().getWindow().getGuiScaledWidth() - boxW - MARGIN, y = MARGIN; // top right
 
 		g.fill(x, y, x+boxW, y+boxH, BACKGROUND);
-		for (int i = 0; i < lines.size(); i++) {
-			g.text(font, lines.get(i), x+PAD, y+PAD + i*LINE, i == 0 ? TITLE : TEXT, false);
+		g.text(font, lines.getFirst(), x+PAD, y+PAD, TITLE, false);
+		for (int i = 0; i < ings.size(); i++) {
+			StackRef ing = ings.get(i);
+			String line = lines.get(i+1); // +1 accounts for title being [0]
+			int ly = y + PAD + (i+1) * LINE;
+
+			boolean has = InventoryCounts.has(ing.key()) >= ing.count();
+			g.text(font, line, x+PAD, ly, has ? DONE : TEXT, false);
+			// im actually too lazy to do component strikethrough so we are literally just going to draw a line through it
+			if (has) g.fill(x+PAD, ly+4, x+PAD+font.width(line), ly+5, DONE);
 		}
 	}
 

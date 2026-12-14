@@ -22,6 +22,7 @@ import static dev.riftlight.mmhelper.client.MiningMastersHelperClient.*;
 public final class RecipePin {
 	public static void init() {
 		RecipeStore.load();
+		InventoryCounts.init();
 
 		ScreenEvents.BEFORE_INIT.register((client, screen, w, h) -> {
 			if (!(screen instanceof AbstractContainerScreen<?> acs)) return;
