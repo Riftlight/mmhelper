@@ -116,9 +116,4 @@ public class PinnedRecipeRenderer {
 		g.fill(x+SLOT-1, y, x+SLOT, y+1, SLOT_MID); // top right corner
 		g.fill(x, y+SLOT-1, x+1, y+SLOT, SLOT_MID); // bottom left corner
 	}
-
-	private static String fit(Font font, String s, int maxWidth) {
-		while (s.length() > 1 && font.width(s) > maxWidth) s = s.substring(0, s.length()-1);
-		return s;
-	}
 }
