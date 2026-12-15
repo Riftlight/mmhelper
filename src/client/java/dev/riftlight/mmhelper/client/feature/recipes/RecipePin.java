@@ -1,9 +1,6 @@
 package dev.riftlight.mmhelper.client.feature.recipes;
 
-import dev.riftlight.mmhelper.client.data.PinState;
-import dev.riftlight.mmhelper.client.data.Recipe;
-import dev.riftlight.mmhelper.client.data.RecipeStore;
-import dev.riftlight.mmhelper.client.data.StackRef;
+import dev.riftlight.mmhelper.client.data.*;
 import dev.riftlight.mmhelper.client.input.Keys;
 import dev.riftlight.mmhelper.client.mixin.AbstractContainerScreenAccessor;
 import dev.riftlight.mmhelper.client.screen.ScreenTracker;
@@ -22,6 +19,7 @@ import static dev.riftlight.mmhelper.client.MiningMastersHelperClient.*;
 public final class RecipePin {
 	public static void init() {
 		RecipeStore.load();
+		IconStore.load();
 		InventoryCounts.init();
 
 		ScreenEvents.BEFORE_INIT.register((client, screen, w, h) -> {
