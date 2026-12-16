@@ -1,45 +1,50 @@
 package dev.riftlight.mmhelper.client;
 
+import dev.riftlight.mmhelper.client.data.StackRef;
 import dev.riftlight.mmhelper.client.input.Keys;
 import dev.riftlight.mmhelper.client.mixin.AbstractContainerScreenAccessor;
+import dev.riftlight.mmhelper.client.util.Titles;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-import static dev.riftlight.mmhelper.client.MiningMastersHelperClient.LOGGER;
+import static dev.riftlight.mmhelper.client.MiningMastersHelperClient.*;
 
 public final class DebugDump {
-	private static Screen hooked; // last screen  attached a handler to
-
 	public static void init() {
-		KeyMapping key = Keys.DEBUG;
 		ScreenEvents.BEFORE_INIT.register((client, screen, w, h) -> {
-			LOGGER.info("{} {}", screen instanceof AbstractContainerScreen<?> acs, screen == hooked);
-			if (!(screen instanceof AbstractContainerScreen<?> acs) || screen == hooked) return;
-			hooked = screen;
+			if (!(screen instanceof AbstractContainerScreen<?> acs)) return;
 			ScreenKeyboardEvents.beforeKeyPress(screen).register((s, keyEvent) -> {
-				if (!key.matches(keyEvent)) return;
+				if (!Keys.DEBUG.matches(keyEvent)) return;
 				Slot hovered = ((AbstractContainerScreenAccessor) acs).mmhelper$getHoveredSlot();
-				if (hovered != null)  {
-					dump(hovered);
-				} else LOGGER.info("hovered is null");
+				if (hovered != null && !hovered.getItem().isEmpty()) dumpSlot(hovered);
+				else dumpLayout(acs);
 			});
 		});
 	}
 
-	private static void dump(Slot slot) {
+	private static void dumpSlot(Slot slot) {
 		ItemStack s = slot.getItem();
-		if (s.isEmpty()) return;
-		LOGGER.info("slot={} item={} count={} name='{}' patch={}",
-				slot.index,
-				BuiltInRegistries.ITEM.getKey(s.getItem()),
-				s.getCount(),
-				s.getHoverName().getString(),
-				s.getComponentsPatch());
+		LOGGER.info("slot={} key={} item={} count={} name='{}' patch={}",
+				slot.index, StackRef.keyOf(s), BuiltInRegistries.ITEM.getKey(s.getItem()),
+				s.getCount(), s.getHoverName().getString(), s.getComponentsPatch());
+	}
+
+	private static void dumpLayout(AbstractContainerScreen<?> screen) {
+		var slots = screen.getMenu().slots; // wtf is NonNullList can we be serious mojang
+		int containerSlots = slots.size() - 36; // player inv size
+		StringBuilder sb = new StringBuilder("layout title='" + Titles.clean(screen.getTitle()) + "'"); // rare stringbuilder usage in the wild
+		for (int i = 0; i < containerSlots; i++) {
+			if (i%9 == 0) sb.append("\n  row ").append(i / 9).append(": ");
+
+			ItemStack stack = slots.get(i).getItem();
+			String key = StackRef.keyOf(stack);
+			String character = stack.isEmpty() ? "_" : key == null ? "." : key;
+			sb.append(i).append(':').append(character).append(i%9 == 8 ? "" : " | ");
+		}
+		LOGGER.info(sb.toString());
 	}
 }

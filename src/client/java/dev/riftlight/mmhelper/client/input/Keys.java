@@ -14,4 +14,6 @@ public class Keys {
 	public static final KeyMapping DEBUG = KeyMappingHelper.registerKeyMapping(
 			new KeyMapping("key.mmhelper.debug", InputConstants.Type.KEYBOARD, InputConstants.KEY_F8, CAT)
 	);
+
+	public static void noop() {} // scuffed af but static vars init kept happening after mc initialized GameOptions which crashed on startup so we force it to load statics by just calling a method
 }
